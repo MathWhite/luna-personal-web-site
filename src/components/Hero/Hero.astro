@@ -1,0 +1,61 @@
+---
+interface Props {
+  name: string;
+  tagline: string;
+  about: string[];
+}
+
+const { name, tagline, about } = Astro.props;
+---
+
+<section class="relative min-h-screen flex items-center justify-center py-20 px-4">
+  <!-- Content -->
+  <div class="relative z-10 max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <!-- Left: Hero -->
+      <div class="text-center md:text-left">
+        <h1 class="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 text-glow fade-in-up">
+          {name}
+        </h1>
+        <p class="text-xl md:text-2xl text-luna-light mb-8 fade-in-up" style="animation-delay: 0.2s;">
+          {tagline}
+        </p>
+        
+        <!-- CTA -->
+        <div class="flex gap-4 justify-center md:justify-start fade-in-up" style="animation-delay: 0.4s;">
+          <a 
+            href="#skills" 
+            class="glass px-6 py-3 rounded-lg glow hover:glow-lg transition-all duration-300 hover:scale-105"
+          >
+            Ver Habilidades
+          </a>
+          <a 
+            href="#contact" 
+            class="bg-luna-blue px-6 py-3 rounded-lg hover:bg-luna-light transition-colors duration-300"
+          >
+            Contato
+          </a>
+        </div>
+      </div>
+      
+      <!-- Right: About -->
+      <div class="glass rounded-2xl p-8 fade-in-up" style="animation-delay: 0.3s;">
+        <h2 class="text-3xl font-bold mb-6 text-luna-glow">Sobre Mim</h2>
+        <div class="space-y-4 text-luna-light text-lg leading-relaxed">
+          {about.map((paragraph, index) => (
+            <p style={`animation-delay: ${0.4 + index * 0.1}s;`} class="fade-in-left">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce opacity-50">
+    <svg class="w-6 h-6 text-luna-glow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+    </svg>
+  </div>
+</section>

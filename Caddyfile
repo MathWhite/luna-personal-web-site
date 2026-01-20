@@ -1,0 +1,52 @@
+# Caddyfile - Configuração para servir o site Luna
+
+# Substitua 'your-domain.com' pelo seu domínio real
+your-domain.com {
+    # Root directory onde está o build do Astro
+    root * /path/to/luna/dist
+    
+    # Habilita compressão
+    encode gzip zstd
+    
+    # Serve arquivos estáticos
+    file_server
+    
+    # SPA fallback - redireciona para index.html se arquivo não encontrado
+    try_files {path} /index.html
+    
+    # Headers de segurança
+    header {
+        # Previne clickjacking
+        X-Frame-Options "SAMEORIGIN"
+        
+        # Previne MIME sniffing
+        X-Content-Type-Options "nosniff"
+        
+        # XSS Protection
+        X-XSS-Protection "1; mode=block"
+        
+        # Referrer Policy
+        Referrer-Policy "strict-origin-when-cross-origin"
+        
+        # Cache para assets estáticos
+        Cache-Control "public, max-age=31536000, immutable" {
+            path_regexp \.(js|css|woff2|woff|ttf|svg|jpg|jpeg|png|webp|ico)$
+        }
+        
+        # Não cachear HTML
+        Cache-Control "no-cache, no-store, must-revalidate" {
+            path_regexp \.html$
+        }
+    }
+    
+    # Log (opcional)
+    log {
+        output file /var/log/caddy/luna.log
+        format json
+    }
+}
+
+# Redireciona www para não-www (opcional)
+www.your-domain.com {
+    redir https://your-domain.com{uri} permanent
+}

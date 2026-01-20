@@ -1,0 +1,180 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnimatedBackground from '@/components/Background/AnimatedBackground.astro';
+import MoonArc from '@/components/MoonArc/MoonArc.astro';
+import Hero from '@/components/Hero/Hero.astro';
+import Skills from '@/components/Skills/Skills.astro';
+import Dashboard from '@/components/Dashboard/Dashboard.astro';
+
+// Sample data - customize as needed
+const skills = [
+  // Backend
+  { name: 'Node.js', level: 90, category: 'Backend' },
+  { name: 'Express.js', level: 95, category: 'Backend' },
+  { name: 'Python', level: 85, category: 'Backend' },
+  { name: '.NET', level: 50, category: 'Backend' },
+  { name: 'Java', level: 50, category: 'Backend' },
+  { name: 'Rust', level: 30, category: 'Backend' },
+  { name: 'C++', level: 50, category: 'Backend' },
+
+  // Frontend
+  { name: 'JavaScript', level: 75, category: 'Frontend' },
+  { name: 'TypeScript', level: 65, category: 'Frontend' },
+  { name: 'React', level: 65, category: 'Frontend' },
+  { name: 'Astro', level: 60, category: 'Frontend' },
+  { name: 'Vue.js', level: 65, category: 'Frontend' },
+  { name: 'CSS', level: 85, category: 'Frontend' },
+  { name: 'Docsify', level: 90, category: 'Frontend' },
+
+  // Databases
+  { name: 'PostgreSQL', level: 85, category: 'Databases' },
+  { name: 'SQLite', level: 90, category: 'Databases' },
+  { name: 'MongoDB', level: 90, category: 'Databases' },
+
+  // DevOps & Automation
+  { name: 'Docker', level: 75, category: 'DevOps & Automation' },
+  { name: 'Caddy', level: 70, category: 'DevOps & Automation' },
+  { name: 'GitHub Actions', level: 75, category: 'DevOps & Automation' },
+
+  // Cloud & Infrastructure
+  { name: 'Linux', level: 85, category: 'Cloud & Infrastructure' },
+  { name: 'AWS', level: 60, category: 'Cloud & Infrastructure' },
+  { name: 'GCP', level: 75, category: 'Cloud & Infrastructure' },
+  { name: 'Azure', level: 55, category: 'Cloud & Infrastructure' },
+
+  // Integration Platforms
+  { name: 'Jitterbit iPaaS', level: 95, category: 'Integration Platforms' },
+  { name: 'Wevo iPaaS', level: 95, category: 'Integration Platforms' },
+];
+
+const stats = [
+  { label: 'Projetos Completos', value: '20+', icon: '🚀' },
+  { label: 'Anos de Experiência', value: '5+', icon: '⏱️' },
+  { label: 'Tecnologias', value: '15+', icon: '💻' },
+  { label: 'Clientes Satisfeitos', value: '30+', icon: '⭐' },
+];
+
+const aboutText = [
+  'Olá! Sou um desenvolvedor apaixonado por criar experiências digitais únicas e performáticas. Especializado em frontend moderno, design systems e arquiteturas escaláveis.',
+  'Trabalho com tecnologias de ponta como Astro, React, Tailwind CSS e infraestrutura self-hosted. Acredito em código limpo, design intencional e performance em primeiro lugar.'
+];
+---
+
+<BaseLayout title="Luna — Personal Website">
+  <AnimatedBackground />
+  <MoonArc />
+  
+  <main class="relative pt-16">
+    <Hero 
+      name="Matheus" 
+      tagline="Developer | Analyst | Creator"
+      about={aboutText}
+    />
+    
+    <Skills skills={skills} />
+    
+    <Dashboard stats={stats} />
+    
+    <section id="contact" class="relative py-20 px-4">
+      <div class="relative z-10 max-w-4xl mx-auto text-center">
+        <h2 class="text-4xl md:text-6xl font-bold mb-8 text-glow fade-in-up">
+          Vamos Conversar?
+        </h2>
+        <p class="text-luna-light text-xl mb-12 fade-in-up" style="animation-delay: 0.2s;">
+          Interessado em colaborar ou apenas quer dizer olá?
+          Entre em contato!
+        </p>
+        <div class="flex gap-6 justify-center flex-wrap fade-in-up" style="animation-delay: 0.4s;">
+          <a
+            href="mailto:matheusfgc99@gmail.com"
+            class="glass px-8 py-4 rounded-lg glow hover:glow-lg transition-all duration-300 hover:scale-105 font-semibold"
+          >
+            📧 Email
+          </a>
+          <a
+            href="https://github.com/MathWhite"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="glass px-8 py-4 rounded-lg glow hover:glow-lg transition-all duration-300 hover:scale-105 font-semibold"
+          >
+            💻 GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/matheus-carvalho-4639a5170/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="glass px-8 py-4 rounded-lg glow hover:glow-lg transition-all duration-300 hover:scale-105 font-semibold"
+          >
+            💼 LinkedIn
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  
+  <footer class="relative py-8 text-center text-luna-light text-sm border-t border-luna-dark/30 bg-luna-darkest/50">
+    <p>© 2026 Luna. Built with Astro + Tailwind + MDX</p>
+  </footer>
+  
+  <script>
+    // Scroll fade animations
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const element = entry.target as HTMLElement;
+        
+        // Calculate opacity based on how centered the element is
+        const rect = element.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+        const elementCenter = rect.top + rect.height / 2;
+        const viewportCenter = viewportHeight / 2;
+        
+        // Distance from viewport center (0 to 1, where 0 is centered)
+        const distanceFromCenter = Math.abs(elementCenter - viewportCenter) / viewportCenter;
+        
+        // Calculate opacity: 1 at center, min 0.3 at edges
+        const opacity = Math.max(0.3, 1 - (distanceFromCenter * 0.7));
+        
+        if (entry.isIntersecting) {
+          element.classList.add('in-view');
+          element.style.opacity = opacity.toString();
+        } else {
+          element.style.opacity = '0.3';
+        }
+      });
+    }, observerOptions);
+
+    // Observe all sections
+    document.addEventListener('DOMContentLoaded', () => {
+      const sections = document.querySelectorAll('section');
+      sections.forEach(section => observer.observe(section));
+      
+      // Update on scroll for smooth opacity changes
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            sections.forEach(section => {
+              const rect = section.getBoundingClientRect();
+              const viewportHeight = window.innerHeight;
+              const elementCenter = rect.top + rect.height / 2;
+              const viewportCenter = viewportHeight / 2;
+              
+              const distanceFromCenter = Math.abs(elementCenter - viewportCenter) / viewportCenter;
+              const opacity = Math.max(0.3, 1 - (distanceFromCenter * 0.7));
+              
+              (section as HTMLElement).style.opacity = opacity.toString();
+            });
+            ticking = false;
+          });
+          ticking = true;
+        }
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,149 @@
+---
+// Scroll controller component for smooth section navigation
+---
+
+<script>
+  class ScrollController {
+    sections: NodeListOf<Element>;
+    currentSection: number;
+    isScrolling: boolean;
+
+    constructor() {
+      this.sections = document.querySelectorAll('main > section');
+      this.currentSection = 0;
+      this.isScrolling = false;
+      this.init();
+    }
+
+    init() {
+      // Listen for wheel events
+      window.addEventListener('wheel', this.handleWheel.bind(this), { passive: false });
+
+      // Listen for keyboard navigation
+      window.addEventListener('keydown', this.handleKeydown.bind(this));
+
+      // Update current section on scroll
+      window.addEventListener('scroll', this.updateCurrentSection.bind(this));
+
+      // Add intersection observer for animations
+      this.setupIntersectionObserver();
+    }
+
+    handleWheel(e: WheelEvent) {
+      if (this.isScrolling) {
+        e.preventDefault();
+        return;
+      }
+
+      const delta = e.deltaY;
+      if (Math.abs(delta) < 50) return; // Ignore small movements
+
+      e.preventDefault();
+
+      if (delta > 0) {
+        this.scrollToNext();
+      } else {
+        this.scrollToPrevious();
+      }
+    }
+
+    handleKeydown(e: KeyboardEvent) {
+      if (this.isScrolling) return;
+
+      switch (e.key) {
+        case 'ArrowDown':
+        case 'PageDown':
+        case ' ':
+          e.preventDefault();
+          this.scrollToNext();
+          break;
+        case 'ArrowUp':
+        case 'PageUp':
+          e.preventDefault();
+          this.scrollToPrevious();
+          break;
+        case 'Home':
+          e.preventDefault();
+          this.scrollToSection(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          this.scrollToSection(this.sections.length - 1);
+          break;
+      }
+    }
+
+    scrollToNext() {
+      if (this.currentSection < this.sections.length - 1) {
+        this.scrollToSection(this.currentSection + 1);
+      }
+    }
+
+    scrollToPrevious() {
+      if (this.currentSection > 0) {
+        this.scrollToSection(this.currentSection - 1);
+      }
+    }
+
+    scrollToSection(index: number) {
+      if (index < 0 || index >= this.sections.length || this.isScrolling) return;
+
+      this.isScrolling = true;
+      this.currentSection = index;
+
+      this.sections[index].scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+
+      // Reset scrolling flag after animation
+      setTimeout(() => {
+        this.isScrolling = false;
+      }, 800);
+    }
+
+    updateCurrentSection() {
+      const windowHeight = window.innerHeight;
+
+      this.sections.forEach((section, index) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= windowHeight / 2 && rect.bottom >= windowHeight / 2) {
+          this.currentSection = index;
+        }
+      });
+    }
+
+    setupIntersectionObserver() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            // Trigger animations when section comes into view
+            const animatedElements = entry.target.querySelectorAll('.fade-in-up, .fade-in-left, .fade-in-right, .scale-in');
+            animatedElements.forEach((el, index) => {
+              setTimeout(() => {
+                (el as HTMLElement).style.animationPlayState = 'running';
+              }, index * 100);
+            });
+          }
+        });
+      }, {
+        threshold: 0.3,
+        rootMargin: '-10% 0px -10% 0px'
+      });
+
+      this.sections.forEach(section => {
+        observer.observe(section);
+      });
+    }
+  }
+
+  // Initialize when DOM is loaded
+  document.addEventListener('DOMContentLoaded', () => {
+    new ScrollController();
+  });
+
+  // Also initialize on Astro page load
+  document.addEventListener('astro:page-load', () => {
+    new ScrollController();
+  });
+</script>

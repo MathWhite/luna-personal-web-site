@@ -1,0 +1,384 @@
+﻿---
+// Moon Arc component - Shows time and transitions color palette
+---
+
+<div class="moon-arc-container fixed top-0 left-0 right-0 z-50 pointer-events-none">
+  <svg class="moon-arc-svg" viewBox="0 0 600 150" preserveAspectRatio="xMidYMin meet">
+    <defs>
+      <!-- Gradient for the arc -->
+      <linearGradient id="arcGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" class="gradient-start" />
+        <stop offset="50%" class="gradient-mid" />
+        <stop offset="100%" class="gradient-end" />
+      </linearGradient>
+      
+      <!-- Glow filter -->
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+        <feMerge>
+          <feMergeNode in="coloredBlur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+    
+    <!-- Hour markers -->
+    <g id="hour-markers" class="hour-markers"></g>
+    <g id="tick-markers" class="tick-markers"></g>
+    
+    <!-- Main arc track (elipse semicircle - inactive) -->
+    <path
+      class="arc-track"
+      d="M 50 30 A 250 80 0 0 0 550 30"
+      fill="none"
+      stroke-width="6"
+    />
+    
+    <!-- Active arc (progress bar - filled portion) -->
+    <path
+      id="arc-active"
+      class="arc-active"
+      d="M 50 30 A 250 80 0 0 0 50 30"
+      fill="none"
+      stroke-width="6"
+      filter="url(#glow)"
+    />
+    
+    <!-- Moon indicator -->
+    <g id="moon-indicator">
+      <circle class="moon-glow" r="14" />
+      <circle class="moon-core" r="8" />
+      <text class="moon-phase" text-anchor="middle" dy="0.35em"></text>
+    </g>
+    
+    <!-- Start and End markers -->
+    <circle cx="50" cy="30" r="3" class="time-marker" />
+    <circle cx="550" cy="30" r="3" class="time-marker" />
+    
+    <!-- Time display -->
+    <text id="time-display" x="300" y="20" text-anchor="middle" class="time-display"></text>
+  </svg>
+</div>
+
+<script is:inline>
+  // Paletas
+  const LUNA_PALETTE = {
+    darkest: '#021024',
+    dark: '#052659',
+    blue: '#5483B3',
+    light: '#7DA0CA',
+    glow: '#C1E8FF',
+  };
+
+  const MOON_PALETTE = {
+    darkest: '#210635',
+    dark: '#420D4B',
+    blue: '#7B337E',
+    light: '#6667AB',
+    glow: '#F5D5E0',
+  };
+
+  function hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result
+      ? {
+          r: parseInt(result[1], 16),
+          g: parseInt(result[2], 16),
+          b: parseInt(result[3], 16),
+        }
+      : { r: 0, g: 0, b: 0 };
+  }
+
+  function interpolateColor(color1, color2, factor) {
+    const c1 = hexToRgb(color1);
+    const c2 = hexToRgb(color2);
+    
+    const r = Math.round(c1.r + (c2.r - c1.r) * factor);
+    const g = Math.round(c1.g + (c2.g - c1.g) * factor);
+    const b = Math.round(c1.b + (c2.b - c1.b) * factor);
+    
+    return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+  }
+
+  function interpolatePalette(palette1, palette2, factor) {
+    return {
+      darkest: interpolateColor(palette1.darkest, palette2.darkest, factor),
+      dark: interpolateColor(palette1.dark, palette2.dark, factor),
+      blue: interpolateColor(palette1.blue, palette2.blue, factor),
+      light: interpolateColor(palette1.light, palette2.light, factor),
+      glow: interpolateColor(palette1.glow, palette2.glow, factor),
+    };
+  }
+
+  function updateColors(palette) {
+    document.documentElement.style.setProperty('--color-darkest', palette.darkest);
+    document.documentElement.style.setProperty('--color-dark', palette.dark);
+    document.documentElement.style.setProperty('--color-blue', palette.blue);
+    document.documentElement.style.setProperty('--color-light', palette.light);
+    document.documentElement.style.setProperty('--color-glow', palette.glow);
+  }
+
+  function createHourMarkers() {
+    const markersGroup = document.getElementById('hour-markers');
+    if (!markersGroup) return;
+    markersGroup.innerHTML = '';
+    const centerX = 300;
+    const centerY = 30;
+    const rx = 250;
+    const ry = 80;
+    for (let hour = 0; hour <= 24; hour += 2) {
+      const angle = 180 - (hour / 24) * 180;
+      const angleRad = (angle * Math.PI) / 180;
+      const x1 = centerX + (rx - 8) * Math.cos(angleRad);
+      const y1 = centerY + (ry - 6) * Math.sin(angleRad);
+      const x2 = centerX + (rx + 4) * Math.cos(angleRad);
+      const y2 = centerY + (ry + 3) * Math.sin(angleRad);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1.toString());
+      line.setAttribute('y1', y1.toString());
+      line.setAttribute('x2', x2.toString());
+      line.setAttribute('y2', y2.toString());
+      line.setAttribute('class', 'hour-marker');
+      markersGroup.appendChild(line);
+      if (hour === 0 || hour === 6 || hour === 12 || hour === 18 || hour === 24) {
+        const labelX = centerX + (rx + 15) * Math.cos(angleRad);
+        const labelY = centerY + (ry + 10) * Math.sin(angleRad);
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', labelX.toString());
+        text.setAttribute('y', labelY.toString());
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('class', 'hour-label');
+        text.textContent = hour === 24 ? '0h' : `${hour}h`;
+        markersGroup.appendChild(text);
+      }
+    }
+    // Tick markers (simple lines, no label)
+    const tickGroup = document.getElementById('tick-markers');
+    if (!tickGroup) return;
+    tickGroup.innerHTML = '';
+    const tickCount = 48; // 48 ticks (every 30min)
+    for (let i = 0; i <= tickCount; i++) {
+      const angle = 180 - (i / tickCount) * 180;
+      const angleRad = (angle * Math.PI) / 180;
+      const x1 = centerX + (rx - 2) * Math.cos(angleRad);
+      const y1 = centerY + (ry - 2) * Math.sin(angleRad);
+      const x2 = centerX + (rx + 8) * Math.cos(angleRad);
+      const y2 = centerY + (ry + 8) * Math.sin(angleRad);
+      const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      tick.setAttribute('x1', x1.toString());
+      tick.setAttribute('y1', y1.toString());
+      tick.setAttribute('x2', x2.toString());
+      tick.setAttribute('y2', y2.toString());
+      tick.setAttribute('class', 'tick-marker');
+      tickGroup.appendChild(tick);
+    }
+  }
+
+  function updateMoonArc() {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const seconds = now.getSeconds();
+    
+    // Total time in seconds since midnight
+    const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+    const daySeconds = 24 * 3600;
+    
+    // Progress through the day (0 to 1)
+    const dayProgress = totalSeconds / daySeconds;
+    
+    // Angle from 180° (left/0h) to 0° (right/24h)
+    const angle = 180 - (dayProgress * 180);
+    
+    // Calculate position on elliptical arc
+    const centerX = 300;
+    const centerY = 30;
+    const rx = 250; // raio horizontal
+    const ry = 80;  // raio vertical
+    const angleRad = (angle * Math.PI) / 180;
+    
+    const x = centerX + rx * Math.cos(angleRad);
+    const y = centerY + ry * Math.sin(angleRad);
+    
+    // Update moon indicator position
+    const moonIndicator = document.getElementById('moon-indicator');
+    if (moonIndicator) {
+      moonIndicator.setAttribute('transform', `translate(${x}, ${y})`);
+    }
+    
+    // Update active arc
+    const arcActive = document.getElementById('arc-active');
+    if (arcActive) {
+      const path = `M 50 30 A 250 80 0 0 0 ${x} ${y}`;
+      arcActive.setAttribute('d', path);
+    }
+    
+    // Update time display
+    const timeDisplay = document.getElementById('time-display');
+    if (timeDisplay) {
+      const formattedTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+      timeDisplay.textContent = formattedTime;
+    }
+    
+    // Calculate color interpolation
+    let colorFactor = 0;
+    
+    if (hours < 12) {
+      // Morning: Luna -> Moon (0h to 12h)
+      colorFactor = hours / 12;
+    } else {
+      // Afternoon/Evening: Moon -> Luna (12h to 24h)
+      colorFactor = 1 - ((hours - 12) / 12);
+    }
+    
+    // Interpolate palette
+    const currentPalette = interpolatePalette(LUNA_PALETTE, MOON_PALETTE, colorFactor);
+    updateColors(currentPalette);
+  }
+
+  // Initialize
+  createHourMarkers();
+  updateMoonArc();
+  
+  // Update every second
+  setInterval(updateMoonArc, 1000);
+
+  // Also trigger on page load
+  document.addEventListener('DOMContentLoaded', () => {
+    createHourMarkers();
+    updateMoonArc();
+  });
+  
+  document.addEventListener('astro:page-load', () => {
+    createHourMarkers();
+    updateMoonArc();
+  });
+</script>
+
+<style>
+  .moon-arc-container {
+    height: 120px;
+    padding: 0 20px;
+    background: linear-gradient(to bottom, rgba(2, 16, 36, 0.95), transparent);
+    backdrop-filter: blur(10px);
+  }
+  
+  .moon-arc-svg {
+    width: 100%;
+    height: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    display: block;
+  }
+  
+  /* Time marker dots */
+  .time-marker {
+    fill: var(--color-light, #7DA0CA);
+    opacity: 0.5;
+    transition: fill 0.5s ease;
+  }
+  
+  /* Hour markers */
+  .hour-marker {
+    stroke: var(--color-light, #7DA0CA);
+    stroke-width: 1.5;
+    opacity: 0.4;
+    transition: stroke 0.5s ease;
+  }
+  .tick-marker {
+    stroke: var(--color-light, #7DA0CA);
+    stroke-width: 1;
+    opacity: 0.18;
+    transition: stroke 0.5s ease;
+  }
+  
+  .hour-label {
+    fill: var(--color-light, #7DA0CA);
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.6;
+    font-family: system-ui, -apple-system, sans-serif;
+    transition: fill 0.5s ease;
+  }
+  
+  /* Arc track (inactive/background) */
+  .arc-track {
+    stroke: var(--color-dark, #052659);
+    opacity: 0.3;
+    stroke-linecap: round;
+    transition: stroke 0.5s ease, opacity 0.5s ease;
+  }
+  
+  /* Active arc (progress bar) */
+  .arc-active {
+    stroke: var(--color-glow, #C1E8FF);
+    stroke-linecap: round;
+    transition: stroke 0.5s ease;
+    filter: drop-shadow(0 0 4px var(--color-glow, #C1E8FF));
+  }
+  
+  .gradient-start {
+    stop-color: var(--color-blue, #5483B3);
+    stop-opacity: 0.8;
+  }
+  
+  .gradient-mid {
+    stop-color: var(--color-glow, #C1E8FF);
+    stop-opacity: 1;
+  }
+  
+  .gradient-end {
+    stop-color: var(--color-blue, #5483B3);
+    stop-opacity: 0.8;
+  }
+  
+  /* Moon indicator */
+  .moon-glow {
+    fill: var(--color-glow, #C1E8FF);
+    opacity: 0.25;
+    transition: fill 0.5s ease;
+  }
+  
+  .moon-core {
+    fill: var(--color-glow, #C1E8FF);
+    stroke: var(--color-darkest, #021024);
+    stroke-width: 2;
+    transition: fill 0.5s ease, stroke 0.5s ease;
+  }
+  
+  .moon-phase {
+    font-size: 10px;
+    fill: var(--color-darkest, #021024);
+    pointer-events: none;
+  }
+  
+  /* Time display */
+  .time-display {
+    fill: var(--color-glow, #C1E8FF);
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+    transition: fill 0.5s ease;
+    dominant-baseline: hanging;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .moon-arc-container {
+      height: 100px;
+    }
+    
+    .hour-label {
+      font-size: 9px;
+    }
+    
+    .time-display {
+      font-size: 11px;
+    }
+    
+    .moon-phase {
+      font-size: 9px;
+    }
+  }
+</style>

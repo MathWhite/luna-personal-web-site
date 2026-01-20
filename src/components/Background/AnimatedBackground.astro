@@ -1,0 +1,217 @@
+---
+// Animated background component for visual appeal
+---
+
+<div class="space-background fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+  <!-- Nebula/Galaxy background -->
+  <div class="nebula"></div>
+  <div class="nebula nebula-2"></div>
+  
+  <!-- Stars layer -->
+  <div class="stars-layer">
+    {[...Array(100)].map(() => (
+      <div 
+        class="star"
+        style={`
+          left: ${Math.random() * 100}%;
+          top: ${Math.random() * 100}%;
+          animation-delay: ${Math.random() * 3}s;
+          animation-duration: ${2 + Math.random() * 3}s;
+        `}
+      ></div>
+    ))}
+  </div>
+  
+  <!-- Shooting stars/meteors -->
+  <div class="meteor-layer">
+    {[...Array(3)].map(() => (
+      <div 
+        class="meteor"
+        style={`
+          animation-delay: ${Math.random() * 15 + 5}s;
+        `}
+      ></div>
+    ))}
+  </div>
+  
+  <!-- Floating dust particles -->
+  <div class="dust-layer">
+    {[...Array(30)].map(() => (
+      <div 
+        class="dust"
+        style={`
+          left: ${Math.random() * 100}%;
+          top: ${Math.random() * 100}%;
+          animation-delay: ${Math.random() * 5}s;
+          animation-duration: ${15 + Math.random() * 15}s;
+        `}
+      ></div>
+    ))}
+  </div>
+  
+  <!-- Orbiting planets -->
+  <div class="planet planet-1"></div>
+  <div class="planet planet-2"></div>
+  <div class="planet planet-3"></div>
+</div>
+
+<style>
+  .space-background {
+    background: radial-gradient(ellipse at center, var(--color-darkest, #021024) 0%, #000000 100%);
+    transition: background 0.5s ease;
+  }
+  
+  /* Nebula/Galaxy effects */
+  .nebula {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-blue, rgba(84, 131, 179, 0.15)) 0%, transparent 70%);
+    filter: blur(60px);
+    top: 10%;
+    left: 20%;
+    animation: nebulaPulse 20s ease-in-out infinite;
+    opacity: 0.15;
+    transition: background 0.5s ease;
+  }
+  
+  .nebula-2 {
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, var(--color-glow, rgba(193, 232, 255, 0.08)) 0%, transparent 70%);
+    top: 60%;
+    left: 60%;
+    animation-delay: 10s;
+    animation-duration: 25s;
+    opacity: 0.08;
+    transition: background 0.5s ease;
+  }
+  
+  /* Stars that twinkle */
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--color-glow, #C1E8FF);
+    border-radius: 50%;
+    box-shadow: 0 0 3px var(--color-glow, #C1E8FF);
+    animation: twinkle 3s ease-in-out infinite;
+    transition: background 0.5s ease, box-shadow 0.5s ease;
+  }
+  
+  /* Shooting stars/meteors */
+  .meteor {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-glow, #C1E8FF), transparent);
+    top: 0;
+    right: 0;
+    opacity: 0;
+    animation: shootingStar 3s ease-out infinite;
+    transition: background 0.5s ease;
+  }
+  
+  /* Dust particles */
+  .dust {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    background: var(--color-glow, rgba(193, 232, 255, 0.3));
+    border-radius: 50%;
+    opacity: 0;
+    animation: floatDust 30s linear infinite;
+    transition: background 0.5s ease;
+  }
+  
+  /* Orbiting planets */
+  .planet {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.6;
+    transition: background 0.5s ease;
+  }
+  
+  .planet-1 {
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle at 30% 30%, var(--color-light, #7DA0CA), var(--color-dark, #052659));
+    top: 15%;
+    right: 10%;
+    animation: orbit 60s linear infinite;
+  }
+  
+  .planet-2 {
+    width: 25px;
+    height: 25px;
+    background: radial-gradient(circle at 30% 30%, var(--color-blue, #5483B3), var(--color-darkest, #021024));
+    bottom: 20%;
+    left: 15%;
+    animation: orbit 80s linear infinite reverse;
+  }
+  
+  .planet-3 {
+    width: 30px;
+    height: 30px;
+    background: radial-gradient(circle at 30% 30%, var(--color-glow, #C1E8FF), var(--color-blue, #5483B3));
+    top: 70%;
+    right: 20%;
+    animation: orbit 100s linear infinite;
+  }
+  
+  /* Animations */
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+  
+  @keyframes shootingStar {
+    0% {
+      opacity: 0;
+      transform: translateX(0) translateY(0);
+    }
+    10% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-500px) translateY(500px);
+    }
+  }
+  
+  @keyframes floatDust {
+    0% {
+      opacity: 0;
+      transform: translateY(0) translateX(0);
+    }
+    50% {
+      opacity: 0.6;
+      transform: translateY(-200px) translateX(100px);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-400px) translateX(200px);
+    }
+  }
+  
+  @keyframes orbit {
+    0% {
+      transform: rotate(0deg) translateX(50px) rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg) translateX(50px) rotate(-360deg);
+    }
+  }
+  
+  @keyframes nebulaPulse {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(1.1);
+    }
+  }
+</style>

@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Luna palette - will be updated dynamically by MoonArc */
+    --color-darkest: #021024;
+    --color-dark: #052659;
+    --color-blue: #5483B3;
+    --color-light: #7DA0CA;
+    --color-glow: #C1E8FF;
+  }
+  
+  * {
+    @apply border-luna-light;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-luna-darkest text-luna-glow antialiased;
+    overflow-x: hidden;
+    transition: background-color 0.5s ease, color 0.5s ease;
+  }
+  
+  /* Scroll fade effect */
+  section {
+    opacity: 0.3;
+    transition: opacity 0.4s ease-out;
+  }
+}
+
+@layer utilities {
+  .glow {
+    box-shadow: 0 0 20px rgba(193, 232, 255, 0.3);
+  }
+  
+  .glow-lg {
+    box-shadow: 0 0 40px rgba(193, 232, 255, 0.4);
+  }
+  
+  .text-glow {
+    text-shadow: 0 0 10px rgba(193, 232, 255, 0.5);
+  }
+  
+  .glass {
+    background: rgba(5, 38, 89, 0.4);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(193, 232, 255, 0.1);
+  }
+  
+  /* Animation utilities */
+  .fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 0.8s ease-out forwards;
+  }
+  
+  .fade-in-left {
+    opacity: 0;
+    transform: translateX(-30px);
+    animation: fadeInLeft 0.8s ease-out forwards;
+  }
+  
+  .fade-in-right {
+    opacity: 0;
+    transform: translateX(30px);
+    animation: fadeInRight 0.8s ease-out forwards;
+  }
+  
+  .scale-in {
+    opacity: 0;
+    transform: scale(0.9);
+    animation: scaleIn 0.8s ease-out forwards;
+  }
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInLeft {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInRight {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
