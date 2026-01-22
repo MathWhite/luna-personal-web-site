@@ -48,26 +48,27 @@ const skills = [
 ];
 
 const stats = [
-  { label: 'Projetos Completos', value: '20+', icon: '🚀' },
-  { label: 'Anos de Experiência', value: '5+', icon: '⏱️' },
-  { label: 'Tecnologias', value: '15+', icon: '💻' },
-  { label: 'Clientes Satisfeitos', value: '30+', icon: '⭐' },
+  { label: 'Completed Projects', value: '40+', icon: '🚀', id: 'projects' },
+  { label: 'Years of Experience', value: '6+', icon: '⏱️', id: 'experience' },
 ];
 
 const aboutText = [
-  'Olá! Sou um desenvolvedor apaixonado por criar experiências digitais únicas e performáticas. Especializado em frontend moderno, design systems e arquiteturas escaláveis.',
-  'Trabalho com tecnologias de ponta como Astro, React, Tailwind CSS e infraestrutura self-hosted. Acredito em código limpo, design intencional e performance em primeiro lugar.'
+  'Hello! I am a Full Stack developer with a backend-first mindset, passionate about building reliable systems and clean architectures.',
+  'My expertise lies in Node.js and Express.js, working with APIs, servers, and system integrations. I focus on scalability, performance, and creating backend solutions that make complex systems work together seamlessly.',
+  'I enjoy exploring new ideas and constantly developing systems to simplify my day-to-day workflow. You can find more of these experiments and projects on my GitHub.'
 ];
+
+  
 ---
 
-<BaseLayout title="Luna — Personal Website">
+<BaseLayout title="Matheus Carvalho - Luna">
   <AnimatedBackground />
   <MoonArc />
   
   <main class="relative pt-16">
     <Hero 
       name="Matheus" 
-      tagline="Developer | Analyst | Creator"
+      tagline="Full Stack Developer | Analyst | Creator"
       about={aboutText}
     />
     
@@ -78,11 +79,11 @@ const aboutText = [
     <section id="contact" class="relative py-20 px-4">
       <div class="relative z-10 max-w-4xl mx-auto text-center">
         <h2 class="text-4xl md:text-6xl font-bold mb-8 text-glow fade-in-up">
-          Vamos Conversar?
+          Let’s Talk?
         </h2>
         <p class="text-luna-light text-xl mb-12 fade-in-up" style="animation-delay: 0.2s;">
-          Interessado em colaborar ou apenas quer dizer olá?
-          Entre em contato!
+          Interested in collaborating or just want to say hello?
+          Get in touch!
         </p>
         <div class="flex gap-6 justify-center flex-wrap fade-in-up" style="animation-delay: 0.4s;">
           <a
@@ -110,6 +111,9 @@ const aboutText = [
         </div>
       </div>
     </section>
+    
+    <!-- Spacer to allow centering of the contact section -->
+    <div class="h-[30vh]"></div>
   </main>
   
   <footer class="relative py-8 text-center text-luna-light text-sm border-t border-luna-dark/30 bg-luna-darkest/50">
@@ -137,8 +141,9 @@ const aboutText = [
         // Distance from viewport center (0 to 1, where 0 is centered)
         const distanceFromCenter = Math.abs(elementCenter - viewportCenter) / viewportCenter;
         
-        // Calculate opacity: 1 at center, min 0.3 at edges
-        const opacity = Math.max(0.3, 1 - (distanceFromCenter * 0.7));
+        // Calculate opacity: 1 at center and nearby areas, fades only at far edges
+        // Using power function to keep full opacity longer before fading
+        const opacity = Math.max(0.3, 1 - Math.pow(distanceFromCenter, 3) * 0.7);
         
         if (entry.isIntersecting) {
           element.classList.add('in-view');
@@ -166,7 +171,8 @@ const aboutText = [
               const viewportCenter = viewportHeight / 2;
               
               const distanceFromCenter = Math.abs(elementCenter - viewportCenter) / viewportCenter;
-              const opacity = Math.max(0.3, 1 - (distanceFromCenter * 0.7));
+              // Using cubic power to keep full opacity longer before fading
+              const opacity = Math.max(0.3, 1 - Math.pow(distanceFromCenter, 3) * 0.7);
               
               (section as HTMLElement).style.opacity = opacity.toString();
             });

@@ -27,20 +27,20 @@ const { name, tagline, about } = Astro.props;
             href="#skills" 
             class="glass px-6 py-3 rounded-lg glow hover:glow-lg transition-all duration-300 hover:scale-105"
           >
-            Ver Habilidades
+            Skills
           </a>
           <a 
             href="#contact" 
             class="bg-luna-blue px-6 py-3 rounded-lg hover:bg-luna-light transition-colors duration-300"
           >
-            Contato
+            Contact Me
           </a>
         </div>
       </div>
       
       <!-- Right: About -->
       <div class="glass rounded-2xl p-8 fade-in-up" style="animation-delay: 0.3s;">
-        <h2 class="text-3xl font-bold mb-6 text-luna-glow">Sobre Mim</h2>
+        <h2 class="text-3xl font-bold mb-6 text-luna-glow">About me</h2>
         <div class="space-y-4 text-luna-light text-lg leading-relaxed">
           {about.map((paragraph, index) => (
             <p style={`animation-delay: ${0.4 + index * 0.1}s;`} class="fade-in-left">

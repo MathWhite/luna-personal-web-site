@@ -4,6 +4,7 @@ interface Stat {
   value: string | number;
   icon?: string;
   color?: string;
+  id: string;
 }
 
 interface Props {
@@ -11,24 +12,718 @@ interface Props {
 }
 
 const { stats } = Astro.props;
+
+const timelineData = {
+  projects: [
+    {
+      year: 2024,
+      month: 3,
+      title: "Sistema de Integração ERP",
+      description: "Plataforma de integração conectando múltiplos ERPs",
+      technologies: ["Node.js", "PostgreSQL", "Docker"],
+    },
+    {
+      year: 2023,
+      month: 6,
+      title: "API Gateway Microserviços",
+      description: "Gateway escalável para microserviços",
+      technologies: ["Express.js", "Redis", "MongoDB"],
+    },
+    {
+      year: 2019,
+      month: 8,
+      title: "Mundo Cristão",
+      description: "E-commerce and ERP integration",
+      technologies: ["Node.js", "Wevo iPaaS"],
+    },
+    {
+      year: 2021,
+      month: 8,
+      title: "E-commerce Platform",
+      description: "Plataforma completa de e-commerce",
+      technologies: ["Vue.js", "Node.js", "Stripe"],
+    },
+  ],
+  experience: [
+    {
+      year: 2024,
+      month: 1,
+      title: "Senior Backend Developer",
+      company: "Tech Solutions",
+      description: "Liderança técnica em projetos empresariais",
+    },
+    {
+      year: 2022,
+      month: 3,
+      title: "Full Stack Developer",
+      company: "Innovation Labs",
+      description: "Desenvolvimento de aplicações web",
+    },
+    {
+      year: 2020,
+      month: 6,
+      title: "Junior Developer",
+      company: "StartupCo",
+      description: "Início da carreira em dev",
+    },
+    {
+      year: 2019,
+      month: 9,
+      title: "Intern Developer",
+      company: "TechStart",
+      description: "Primeiros passos na programação",
+    },
+  ],
+  technologies: [
+    {
+      year: 2024,
+      month: 2,
+      title: "Astro Framework",
+      description: "Frameworks modernos para performance",
+      technologies: ["Astro", "Tailwind CSS"],
+    },
+    {
+      year: 2023,
+      month: 5,
+      title: "Cloud & DevOps",
+      description: "Infraestrutura cloud e automação",
+      technologies: ["Docker", "Caddy"],
+    },
+    {
+      year: 2021,
+      month: 4,
+      title: "Backend Stack",
+      description: "Tecnologias backend e bancos de dados",
+      technologies: ["Node.js", "PostgreSQL"],
+    },
+    {
+      year: 2020,
+      month: 1,
+      title: "Frontend Basics",
+      description: "Fundamentos de desenvolvimento frontend",
+      technologies: ["JavaScript", "CSS", "React"],
+    },
+  ],
+};
 ---
 
 <section id="dashboard" class="relative py-20 px-4">
   <div class="relative z-10 max-w-6xl mx-auto">
-    <h2 class="text-4xl md:text-6xl font-bold text-center mb-16 text-glow fade-in-up">
-      Dashboard Pessoal
+    <h2
+      class="text-4xl md:text-6xl font-bold text-center mb-16 text-glow fade-in-up"
+    >
+      Personal Dashboard
     </h2>
 
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-      {stats.map((stat, index) => (
-        <div class={`glass rounded-xl p-6 hover:glow transition-all duration-300 hover:scale-105 scale-in text-center`} style={`animation-delay: ${0.2 + index * 0.1}s;`}>
-          {stat.icon && (
-            <div class="text-4xl mb-3">{stat.icon}</div>
-          )}
-          <div class="text-4xl md:text-5xl font-bold text-luna-glow mb-2">{stat.value}</div>
-          <div class="text-luna-light text-xs uppercase tracking-wide">{stat.label}</div>
+    <div class="flex justify-center gap-6 mb-8 flex-wrap">
+      {
+        stats.map((stat, index) => (
+          <button
+            type="button"
+            data-timeline={stat.id}
+            class="dashboard-stat glass rounded-xl p-6 hover:glow transition-all duration-300 hover:scale-105 scale-in text-center cursor-pointer"
+            style={`animation-delay: ${0.2 + index * 0.1}s;`}
+          >
+            {stat.icon && <div class="text-4xl mb-3">{stat.icon}</div>}
+            <div class="text-4xl md:text-5xl font-bold text-luna-glow mb-2">
+              {stat.value}
+            </div>
+            <div class="text-luna-light text-xs uppercase tracking-wide">
+              {stat.label}
+            </div>
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Timeline Container -->
+    <div id="timeline-container" class="timeline-container hidden mt-12">
+      <div class="glass rounded-xl p-8 relative">
+        <button
+          id="close-timeline"
+          class="absolute top-4 right-4 text-luna-light hover:text-luna-glow transition-colors text-2xl z-10 cursor-pointer"
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+        <h3
+          id="timeline-title"
+          class="text-3xl font-bold text-luna-glow mb-8 text-center"
+        >
+        </h3>
+
+        <div
+          id="visualization-projects"
+          class="timeline-viz w-full hidden"
+          style="height: 600px;"
+        >
         </div>
-      ))}
+        <div
+          id="visualization-experience"
+          class="timeline-viz w-full hidden"
+          style="height: 200px;"
+        >
+        </div>
+        <div
+          id="visualization-technologies"
+          class="timeline-viz w-full hidden"
+          style="height: 600px;"
+        >
+        </div>
+      </div>
     </div>
   </div>
 </section>
+
+<style>
+  .dashboard-stat {
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .dashboard-stat:hover {
+    border-color: rgba(193, 232, 255, 0.3);
+  }
+
+  .dashboard-stat:active {
+    transform: scale(0.95);
+  }
+
+  /* Timeline container animation */
+  .timeline-container {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.4s ease,
+      transform 0.4s ease;
+  }
+
+  .timeline-container.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Vis-timeline custom styles */
+  :global(.vis-timeline) {
+    border: none !important;
+    background: transparent !important;
+    font-family: inherit !important;
+  }
+
+  :global(.vis-item) {
+    background-color: rgba(5, 38, 89, 0.95) !important;
+    border-color: rgba(193, 232, 255, 0.3) !important;
+    color: #7DA0CA !important;
+    border-radius: 8px !important;
+  }
+
+  :global(.vis-item.vis-selected) {
+    background-color: rgba(84, 131, 179, 0.9) !important;
+    border-color: rgba(193, 232, 255, 0.6) !important;
+  }
+
+  :global(.vis-item .vis-item-content) {
+    padding: 8px 12px !important;
+  }
+
+  :global(.vis-time-axis) {
+    background: transparent !important;
+  }
+
+  :global(.vis-time-axis .vis-text) {
+    color: #c1e8ff !important;
+    font-weight: 600 !important;
+  }
+
+  :global(.vis-time-axis .vis-grid.vis-minor) {
+    border-color: rgba(84, 131, 179, 0.2) !important;
+  }
+
+  :global(.vis-time-axis .vis-grid.vis-major) {
+    border-color: rgba(193, 232, 255, 0.3) !important;
+  }
+
+  :global(.vis-panel.vis-background) {
+    background: transparent !important;
+  }
+
+  :global(.vis-panel.vis-center) {
+    background: transparent !important;
+  }
+
+  :global(.vis-labelset) {
+    display: none !important;
+  }
+</style>
+
+<script>
+  import { Timeline } from "vis-timeline/standalone";
+  import { DataSet } from "vis-data";
+
+  const timelineData = {
+    projects: [
+      {
+        year: 2024,
+        month: 4,
+        title: "92 Dean Street",
+        description: "Hotels and accommodation booking system integration",
+        technologies: ["Jitterbit iPaaS", "Quanika"],
+      },
+      {
+        year: 2025,
+        month: 6,
+        title: "All Parts",
+        description: "E-commerce and ERP integration",
+        technologies: ["Jitterbit iPaaS", "Cybersul", "Vtex"],
+      },
+      {
+        year: 2024,
+        month: 6,
+        title: "Coob+",
+        description: "Hotels and accommodation booking system integration",
+        technologies: ["Jitterbit iPaaS", "Protheus", "Vtex"],
+      },
+      {
+        year: 2023,
+        month: 9,
+        title: "Coopershoes",
+        description: "E-commerce and ERP integration",
+        technologies: ["Jitterbit iPaaS", "Magento", "Oracle Database"],
+      },
+      {
+        year: 2023,
+        month: 11,
+        title: "Electric Ink",
+        description: "E-commerce and ERP integration",
+        technologies: ["Jitterbit iPaaS", "SAP", "Vtex"],
+      },  
+//
+      {
+        year: 2023,
+        month: 8,
+        title: "Eletrocompras",
+        description: "E-commerce and ERP integration",
+        technologies: ["Jitterbit iPaaS", "Bling", "Vtex"],
+      },
+      {
+        year: 2020,
+        month: 2,
+        title: "Electrolux",
+        description: "E-commerce and ERP integration",
+        technologies: ["Wevo iPaaS", "Vtex"],
+      },
+      {
+        year: 2025,
+        month: 2,
+        title: "Goldfinger",
+        description: "E-commerce and ERP integration",
+        technologies: ["Jitterbit iPaaS"],
+      },
+      {
+        year: 2024,
+        month: 2,
+        title: "ILG",
+        description: "Logistics and carrier integration",
+        technologies: ["Jitterbit iPaaS", "Shopify", "SNAP"],
+      },
+      {
+        year: 2023,
+        month: 10,
+        title: "Intelipost",
+        description: "Carrier and shipping integration",
+        technologies: ["Jitterbit iPaaS"],
+      },
+
+//
+
+      {
+        year: 2026,
+        month: 1,
+        title: "ISH",
+        description: "Billing and Accounting integration",
+        technologies: ["Jitterbit iPaaS", "Netsuite", "Salesforce"],
+      },
+      {
+        year: 2025,
+        month: 6,
+        title: "Vitamedic",
+        description: "E-commerce and ERP integration",
+        technologies: ["Jitterbit iPaaS"],
+      },
+      {
+        year: 2023,
+        month: 8,
+        title: "Lacoste",
+        description: "E-commerce and ERP integration",
+        technologies: ["Jitterbit iPaaS", "Geodis"],
+      },
+      {
+        year: 2024,
+        month: 12,
+        title: "Leveros",
+        description: "FTP files and ERP integration",
+        technologies: ["Jitterbit iPaaS", "SAP", "FTP"],
+      },
+      {
+        year: 2024,
+        month: 11,
+        title: "Livelo",
+        description: "Ifood and rewards integration",
+        technologies: ["Jitterbit iPaaS"],
+      },
+      {
+        year: 2025,
+        month: 10,
+        title: "WAP",
+        description: "E-commerce and ERP integration",
+        technologies: ["Jitterbit iPaaS", "Datasul", "Vtex"],
+      },
+      //
+      {
+        year: 2025,
+        month: 3,
+        title: "Britânia",
+        description: "Carrier and Events integration",
+        technologies: ["Node.js", "Jitterbit iPaaS", "MySQL"],
+      },
+      {
+        year: 2025,
+        month: 10,
+        title: "Leo Madeiras",
+        description: "E-commerce and ERP integration",
+        technologies: ["Node.js", "Jitterbit iPaaS", "Datadog", "SAP", "CWS"],
+      },
+      {
+        year: 2019,
+        month: 8,
+        title: "Mundo Cristão",
+        description: "E-commerce and ERP integration",
+        technologies: ["Node.js", "Wevo iPaaS", "Magento"],
+      },
+      {
+        year: 2022,
+        month: 7,
+        title: "Casino",
+        description: "E-commerce and ERP integration",
+        technologies: ["Node.js", "Jitterbit iPaaS", "Vtex"],
+      },
+      {
+        year: 2025,
+        month: 1,
+        title: "Ortobom",
+        description: "E-commerce and ERP integration",
+        technologies: ["Node.js", "Jitterbit iPaaS", "Vtex"],
+      },
+    ],
+    experience: [
+      {
+        year: 2025,
+        month: 7,
+        title: "LLM Trainer",
+        company: "Turing",
+        description: "",
+      },
+      {
+        year: 2024,
+        month: 7,
+        title: "Senior Systems Analyst",
+        company: "Jitterbit",
+        description: "",
+      },
+      {
+        year: 2023,
+        month: 5,
+        title: "Tech Lead",
+        company: "Jitterbit",
+        description: "",
+      },
+      {
+        year: 2022,
+        month: 6,
+        title: "Systems Analyst",
+        company: "Jitterbit",
+        description: "",
+      },
+      {
+        year: 2020,
+        month: 7,
+        title: "Junior Sytems Analyst",
+        company: "Wevo",
+        description: "",
+      },
+      {
+        year: 2019,
+        month: 6,
+        title: "Intern Developer",
+        company: "Wevo",
+        description: "Learning integration platforms and APIs",
+      },
+    ],
+    technologies: []
+  };
+
+  // Timeline options
+  const getTimelineOptions = (height: string) => ({
+    width: "100%",
+    height: height,
+    margin: {
+      item: 15,
+      axis: 30,
+    },
+    orientation: "both",
+    zoomMin: 1000 * 60 * 60 * 24 * 30 * 6,
+    zoomMax: 1000 * 60 * 60 * 24 * 365 * 10,
+    showCurrentTime: false,
+    start: new Date(2019, 0, 1),
+    end: new Date(2026, 11, 31),
+    selectable: false,
+    locale: 'en',
+    locales: {
+      'en': {
+        current: 'current',
+        time: 'time',
+        month: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        monthShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        dayShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      }
+    }
+  });
+
+  // Store timeline instances
+  const timelines: { [key: string]: Timeline } = {};
+
+  document.addEventListener("DOMContentLoaded", () => {
+    // Pre-create all timelines
+    const vizProjects = document.getElementById("visualization-projects");
+    const vizExperience = document.getElementById("visualization-experience");
+    const vizTechnologies = document.getElementById(
+      "visualization-technologies",
+    );
+
+    if (vizProjects && vizExperience && vizTechnologies) {
+      // Create projects timeline
+      const projectsData = new DataSet(
+        timelineData.projects.map((item, index) => {
+          const date = new Date(item.year, item.month - 1, 1);
+          return { 
+            id: index, 
+            content: `<strong>${item.title}</strong>`, 
+            start: date, 
+            type: "point",
+            description: item.description,
+            technologies: item.technologies || []
+          };
+        }),
+      );
+      timelines.projects = new Timeline(
+        vizProjects,
+        projectsData,
+        getTimelineOptions("600px"),
+      );
+
+      // Create experience timeline
+      const experienceData = new DataSet(
+        timelineData.experience.map((item, index) => {
+          const date = new Date(item.year, item.month - 1, 1);
+          return { 
+            id: index, 
+            content: `<strong>${item.title}</strong>`, 
+            start: date, 
+            type: "point",
+            company: item.company || '',
+            description: item.description
+          };
+        }),
+      );
+      timelines.experience = new Timeline(
+        vizExperience,
+        experienceData,
+        getTimelineOptions("300px"),
+      );
+
+      // Create technologies timeline
+      const technologiesData = new DataSet(
+        timelineData.technologies.map((item, index) => {
+          const date = new Date(item.year, item.month - 1, 1);
+          return { 
+            id: index, 
+            content: `<strong>${item.title}</strong>`, 
+            start: date, 
+            type: "point",
+            description: item.description,
+            technologies: item.technologies || []
+          };
+        }),
+      );
+      timelines.technologies = new Timeline(
+        vizTechnologies,
+        technologiesData,
+        getTimelineOptions("600px"),
+      );
+      
+      // Add click event listeners to toggle details
+      const expandedItems = new Set();
+      
+      timelines.projects.on('click', (properties) => {
+        if (properties.item !== null && properties.event) {
+          properties.event.preventDefault();
+          properties.event.stopPropagation();
+          const itemId = properties.item;
+          const item = projectsData.get(itemId);
+          if (item) {
+            const wasExpanded = expandedItems.has(`projects-${itemId}`);
+            if (wasExpanded) {
+              item.content = `<strong>${timelineData.projects[itemId].title}</strong>`;
+              expandedItems.delete(`projects-${itemId}`);
+            } else {
+              let content = `<strong>${timelineData.projects[itemId].title}</strong>`;
+              content += `<br><small>${timelineData.projects[itemId].description}</small>`;
+              if (timelineData.projects[itemId].technologies?.length > 0) {
+                content += `<br><small style="color: #C1E8FF;">${timelineData.projects[itemId].technologies.join(", ")}</small>`;
+              }
+              item.content = content;
+              expandedItems.add(`projects-${itemId}`);
+            }
+            projectsData.update(item);
+            requestAnimationFrame(() => {
+              timelines.projects.redraw();
+            });
+          }
+        }
+      });
+      
+      timelines.experience.on('click', (properties) => {
+        if (properties.item !== null && properties.event) {
+          properties.event.preventDefault();
+          properties.event.stopPropagation();
+          const itemId = properties.item;
+          const item = experienceData.get(itemId);
+          if (item) {
+            const wasExpanded = expandedItems.has(`experience-${itemId}`);
+            if (wasExpanded) {
+              item.content = `<strong>${timelineData.experience[itemId].title}</strong>`;
+              expandedItems.delete(`experience-${itemId}`);
+            } else {
+              let content = `<strong>${timelineData.experience[itemId].title}</strong>`;
+              if (timelineData.experience[itemId].company) {
+                content += `<br><em>${timelineData.experience[itemId].company}</em>`;
+              }
+              content += `<br><small>${timelineData.experience[itemId].description}</small>`;
+              item.content = content;
+              expandedItems.add(`experience-${itemId}`);
+            }
+            experienceData.update(item);
+            requestAnimationFrame(() => {
+              timelines.experience.redraw();
+            });
+          }
+        }
+      });
+      
+      timelines.technologies.on('click', (properties) => {
+        if (properties.item !== null && properties.event) {
+          properties.event.preventDefault();
+          properties.event.stopPropagation();
+          const itemId = properties.item;
+          const item = technologiesData.get(itemId);
+          if (item) {
+            const wasExpanded = expandedItems.has(`technologies-${itemId}`);
+            if (wasExpanded) {
+              item.content = `<strong>${timelineData.technologies[itemId].title}</strong>`;
+              expandedItems.delete(`technologies-${itemId}`);
+            } else {
+              let content = `<strong>${timelineData.technologies[itemId].title}</strong>`;
+              content += `<br><small>${timelineData.technologies[itemId].description}</small>`;
+              if (timelineData.technologies[itemId].technologies?.length > 0) {
+                content += `<br><small style="color: #C1E8FF;">${timelineData.technologies[itemId].technologies.join(", ")}</small>`;
+              }
+              item.content = content;
+              expandedItems.add(`technologies-${itemId}`);
+            }
+            technologiesData.update(item);
+            requestAnimationFrame(() => {
+              timelines.technologies.redraw();
+            });
+          }
+        }
+      });
+    }
+
+    const statButtons = document.querySelectorAll(".dashboard-stat");
+    const timelineContainer = document.getElementById("timeline-container");
+    const timelineTitle = document.getElementById("timeline-title");
+    const closeButton = document.getElementById("close-timeline");
+
+    const titles = {
+      projects: "🚀 Some of the projects I worked on",
+      experience: "⏱️ My Journey So Far",
+      technologies: "💻 Technologies",
+    };
+
+    statButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const timelineType = button.getAttribute("data-timeline") as
+          | "projects"
+          | "experience"
+          | "technologies";
+        showTimeline(timelineType);
+      });
+    });
+
+    closeButton?.addEventListener("click", () => {
+      timelineContainer?.classList.remove("show");
+      setTimeout(() => {
+        timelineContainer?.classList.add("hidden");
+        // Hide all visualizations
+        document
+          .querySelectorAll(".timeline-viz")
+          .forEach((viz) => viz.classList.add("hidden"));
+      }, 400);
+    });
+
+    function showTimeline(type: "projects" | "experience" | "technologies") {
+      if (!timelineContainer || !timelineTitle) return;
+
+      // Update title
+      timelineTitle.textContent = titles[type];
+
+      // Hide all visualizations first
+      document
+        .querySelectorAll(".timeline-viz")
+        .forEach((viz) => viz.classList.add("hidden"));
+
+      // Show the selected visualization immediately
+      const selectedViz = document.getElementById(`visualization-${type}`);
+      if (selectedViz) {
+        selectedViz.classList.remove("hidden");
+      }
+
+      // Show container immediately
+      timelineContainer.classList.remove("hidden");
+
+      // Trigger animation and redraw in the same frame
+      requestAnimationFrame(() => {
+        timelineContainer.classList.add("show");
+
+        // Redraw timeline immediately
+        if (timelines[type]) {
+          timelines[type].redraw();
+          // Force another redraw after a tiny delay to ensure proper sizing
+          requestAnimationFrame(() => {
+            timelines[type].redraw();
+          });
+        }
+      });
+
+      // Scroll after a short delay to let the animation start
+      setTimeout(() => {
+        timelineContainer.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      }, 100);
+    }
+  });
+</script>

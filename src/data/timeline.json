@@ -1,0 +1,92 @@
+{
+  "projects": [
+    {
+      "year": 2024,
+      "month": 3,
+      "title": "ERP Integration System",
+      "description": "Integration platform connecting multiple ERPs",
+      "technologies": ["Node.js", "PostgreSQL", "Docker"]
+    },
+    {
+      "year": 2023,
+      "month": 6,
+      "title": "Microservices API Gateway",
+      "description": "Scalable gateway for microservices",
+      "technologies": ["Express.js", "Redis", "MongoDB"]
+    },
+    {
+      "year": 2022,
+      "month": 1,
+      "title": "Dashboard Analytics",
+      "description": "Real-time analytics dashboard",
+      "technologies": ["React", "D3.js", "PostgreSQL"]
+    },
+    {
+      "year": 2019,
+      "month": 8,
+      "title": "Mundo Cristão",
+      "description": "E-commerce and ERP integration",
+      "technologies": ["Node.js", "Wevo iPaaS"]
+    }
+  ],
+  "experience": [
+    {
+      "year": 2024,
+      "month": 1,
+      "title": "Senior Backend Developer",
+      "company": "Tech Solutions",
+      "description": "Technical leadership in enterprise projects"
+    },
+    {
+      "year": 2022,
+      "month": 3,
+      "title": "Full Stack Developer",
+      "company": "Innovation Labs",
+      "description": "Web application development"
+    },
+    {
+      "year": 2020,
+      "month": 6,
+      "title": "Junior Developer",
+      "company": "StartupCo",
+      "description": "Start of developer career"
+    },
+    {
+      "year": 2019,
+      "month": 9,
+      "title": "Intern Developer",
+      "company": "TechStart",
+      "description": "First steps in programming"
+    }
+  ],
+  "technologies": [
+    {
+      "year": 2024,
+      "month": 2,
+      "title": "Astro Framework",
+      "description": "Modern frameworks for performance",
+      "technologies": ["Astro", "Tailwind CSS"]
+    },
+    {
+      "year": 2023,
+      "month": 5,
+      "title": "Cloud & DevOps",
+      "description": "Cloud infrastructure and automation",
+      "technologies": ["Docker", "Caddy"]
+    },
+    {
+      "year": 2021,
+      "month": 4,
+      "title": "Backend Stack",
+      "description": "Backend technologies and databases",
+      "technologies": ["Node.js", "PostgreSQL"]
+    },
+    {
+      "year": 2020,
+      "month": 1,
+      "title": "Frontend Basics",
+      "description": "Frontend development fundamentals",
+      "technologies": ["JavaScript", "CSS", "React"]
+    }
+  ]
+}
