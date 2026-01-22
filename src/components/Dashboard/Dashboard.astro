@@ -12,99 +12,6 @@ interface Props {
 }
 
 const { stats } = Astro.props;
-
-const timelineData = {
-  projects: [
-    {
-      year: 2024,
-      month: 3,
-      title: "Sistema de Integração ERP",
-      description: "Plataforma de integração conectando múltiplos ERPs",
-      technologies: ["Node.js", "PostgreSQL", "Docker"],
-    },
-    {
-      year: 2023,
-      month: 6,
-      title: "API Gateway Microserviços",
-      description: "Gateway escalável para microserviços",
-      technologies: ["Express.js", "Redis", "MongoDB"],
-    },
-    {
-      year: 2019,
-      month: 8,
-      title: "Mundo Cristão",
-      description: "E-commerce and ERP integration",
-      technologies: ["Node.js", "Wevo iPaaS"],
-    },
-    {
-      year: 2021,
-      month: 8,
-      title: "E-commerce Platform",
-      description: "Plataforma completa de e-commerce",
-      technologies: ["Vue.js", "Node.js", "Stripe"],
-    },
-  ],
-  experience: [
-    {
-      year: 2024,
-      month: 1,
-      title: "Senior Backend Developer",
-      company: "Tech Solutions",
-      description: "Liderança técnica em projetos empresariais",
-    },
-    {
-      year: 2022,
-      month: 3,
-      title: "Full Stack Developer",
-      company: "Innovation Labs",
-      description: "Desenvolvimento de aplicações web",
-    },
-    {
-      year: 2020,
-      month: 6,
-      title: "Junior Developer",
-      company: "StartupCo",
-      description: "Início da carreira em dev",
-    },
-    {
-      year: 2019,
-      month: 9,
-      title: "Intern Developer",
-      company: "TechStart",
-      description: "Primeiros passos na programação",
-    },
-  ],
-  technologies: [
-    {
-      year: 2024,
-      month: 2,
-      title: "Astro Framework",
-      description: "Frameworks modernos para performance",
-      technologies: ["Astro", "Tailwind CSS"],
-    },
-    {
-      year: 2023,
-      month: 5,
-      title: "Cloud & DevOps",
-      description: "Infraestrutura cloud e automação",
-      technologies: ["Docker", "Caddy"],
-    },
-    {
-      year: 2021,
-      month: 4,
-      title: "Backend Stack",
-      description: "Tecnologias backend e bancos de dados",
-      technologies: ["Node.js", "PostgreSQL"],
-    },
-    {
-      year: 2020,
-      month: 1,
-      title: "Frontend Basics",
-      description: "Fundamentos de desenvolvimento frontend",
-      technologies: ["JavaScript", "CSS", "React"],
-    },
-  ],
-};
 ---
 
 <section id="dashboard" class="relative py-20 px-4">
@@ -260,6 +167,18 @@ const timelineData = {
 <script>
   import { Timeline } from "vis-timeline/standalone";
   import { DataSet } from "vis-data";
+
+  // Type definitions for timeline items
+  type TimelineItem = {
+    id: number;
+    content: string;
+    start: Date;
+    type: string;
+    description?: string;
+    technologies?: string[];
+    company?: string;
+    title?: string;
+  };
 
   const timelineData = {
     projects: [
@@ -505,7 +424,7 @@ const timelineData = {
     if (vizProjects && vizExperience && vizTechnologies) {
       // Create projects timeline
       const projectsData = new DataSet(
-        timelineData.projects.map((item, index) => {
+        timelineData.projects.map((item: any, index: number) => {
           const date = new Date(item.year, item.month - 1, 1);
           return { 
             id: index, 
@@ -525,7 +444,7 @@ const timelineData = {
 
       // Create experience timeline
       const experienceData = new DataSet(
-        timelineData.experience.map((item, index) => {
+        timelineData.experience.map((item: any, index: number) => {
           const date = new Date(item.year, item.month - 1, 1);
           return { 
             id: index, 
@@ -545,7 +464,7 @@ const timelineData = {
 
       // Create technologies timeline
       const technologiesData = new DataSet(
-        timelineData.technologies.map((item, index) => {
+        timelineData.technologies.map((item: any, index: number) => {
           const date = new Date(item.year, item.month - 1, 1);
           return { 
             id: index, 
@@ -571,7 +490,7 @@ const timelineData = {
           properties.event.preventDefault();
           properties.event.stopPropagation();
           const itemId = properties.item;
-          const item = projectsData.get(itemId);
+          const item = projectsData.get(itemId) as unknown as TimelineItem | null;
           if (item) {
             const wasExpanded = expandedItems.has(`projects-${itemId}`);
             if (wasExpanded) {
@@ -599,7 +518,7 @@ const timelineData = {
           properties.event.preventDefault();
           properties.event.stopPropagation();
           const itemId = properties.item;
-          const item = experienceData.get(itemId);
+          const item = experienceData.get(itemId) as unknown as TimelineItem | null;
           if (item) {
             const wasExpanded = expandedItems.has(`experience-${itemId}`);
             if (wasExpanded) {
@@ -627,17 +546,19 @@ const timelineData = {
           properties.event.preventDefault();
           properties.event.stopPropagation();
           const itemId = properties.item;
-          const item = technologiesData.get(itemId);
+          const item = technologiesData.get(itemId) as unknown as TimelineItem | null;
           if (item) {
             const wasExpanded = expandedItems.has(`technologies-${itemId}`);
             if (wasExpanded) {
-              item.content = `<strong>${timelineData.technologies[itemId].title}</strong>`;
+              const techItem = timelineData.technologies[itemId as number] as any;
+              item.content = `<strong>${techItem.title}</strong>`;
               expandedItems.delete(`technologies-${itemId}`);
             } else {
-              let content = `<strong>${timelineData.technologies[itemId].title}</strong>`;
-              content += `<br><small>${timelineData.technologies[itemId].description}</small>`;
-              if (timelineData.technologies[itemId].technologies?.length > 0) {
-                content += `<br><small style="color: #C1E8FF;">${timelineData.technologies[itemId].technologies.join(", ")}</small>`;
+              const techItem = timelineData.technologies[itemId as number] as any;
+              let content = `<strong>${techItem.title}</strong>`;
+              content += `<br><small>${techItem.description}</small>`;
+              if (techItem.technologies?.length > 0) {
+                content += `<br><small style="color: #C1E8FF;">${techItem.technologies.join(", ")}</small>`;
               }
               item.content = content;
               expandedItems.add(`technologies-${itemId}`);
